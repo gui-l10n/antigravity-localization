@@ -1,0 +1,10 @@
+{
+  "languageName": "繁體中文",
+  "title": "Antigravity 本地化（非官方）",
+  "badArguments": "這個捷徑已損毀。請重新安裝 Antigravity 本地化工具來重建捷徑。",
+  "alreadyRunning": "{product}（中文）已經在啟動或執行中。",
+  "appRunning": "{product} 已經在執行。\n\n請先完全結束它（包括系統匣圖示），再從這個捷徑開啟。",
+  "notFound": "找不到 {product}。\n\n如果它安裝在其他位置，請重新執行 Antigravity 本地化安裝程式並選擇它的程式檔案。",
+  "noDictionary": "所選語言的字典檔案遺失。請重新安裝 Antigravity 本地化工具。",
+  "failed": "無法啟動 {product}（中文）。\n\n詳細資訊請見記錄檔：\n{log}"
+}

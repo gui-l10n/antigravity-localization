@@ -1,0 +1,11 @@
+{
+  "name": "antigravity-localization",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Unofficial localization tooling for Antigravity (not affiliated with Google)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}

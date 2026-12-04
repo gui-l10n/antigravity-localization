@@ -1,0 +1,256 @@
+; Antigravity Localization installer (Windows x64, per user, no administrator rights).
+; Generated into .cache/installer by tools/installer/build.mjs; values in {{...}} are filled in there.
+; It never writes to the Antigravity install folders or to Antigravity's user data.
+
+#define AppId "{{BBA7A015-14D5-4C59-AC09-C9D8481EF7F3}"
+#define AppName "Antigravity Localization"
+#define Launcher "antigravity-l10n.exe"
+
+[Setup]
+AppId={#AppId}
+AppName={#AppName}
+AppVerName={#AppName} {{VERSION}} (unofficial)
+AppVersion={{VERSION}}
+AppPublisher=gui-l10n
+AppComments=Unofficial localization tool for Antigravity. Antigravity is a trademark of Google LLC.
+DefaultDirName={userpf}\gui-l10n\antigravity
+DisableProgramGroupPage=yes
+DisableDirPage=auto
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+WizardStyle=modern
+ShowLanguageDialog=auto
+SetupIconFile={{ICON}}
+UninstallDisplayIcon={app}\icon.ico
+UninstallDisplayName={#AppName} (unofficial)
+OutputDir={{OUTPUT_DIR}}
+OutputBaseFilename={{OUTPUT_NAME}}
+Compression=lzma2/max
+SolidCompression=yes
+CloseApplications=no
+
+[Languages]
+{{LANGUAGES}}
+
+[Tasks]
+Name: "desktopicons"; Description: "{cm:TaskDesktopIcons}"
+
+[Files]
+Source: "{{PAYLOAD}}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{userprograms}\{cm:ShortcutDesktop}"; Filename: "{app}\{#Launcher}"; Parameters: "desktop"; IconFilename: "{app}\icon.ico"; Comment: "{cm:ShortcutComment,Antigravity}"; Check: HasProduct('desktop')
+Name: "{userprograms}\{cm:ShortcutIde}"; Filename: "{app}\{#Launcher}"; Parameters: "ide"; IconFilename: "{app}\icon.ico"; Comment: "{cm:ShortcutComment,Antigravity IDE}"; Check: HasProduct('ide')
+Name: "{userdesktop}\{cm:ShortcutDesktop}"; Filename: "{app}\{#Launcher}"; Parameters: "desktop"; IconFilename: "{app}\icon.ico"; Comment: "{cm:ShortcutComment,Antigravity}"; Tasks: desktopicons; Check: HasProduct('desktop')
+Name: "{userdesktop}\{cm:ShortcutIde}"; Filename: "{app}\{#Launcher}"; Parameters: "ide"; IconFilename: "{app}\icon.ico"; Comment: "{cm:ShortcutComment,Antigravity IDE}"; Tasks: desktopicons; Check: HasProduct('ide')
+
+[InstallDelete]
+; Shortcuts from an earlier install whose product is no longer selected (names in every installer language).
+{{OLD_SHORTCUTS}}
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{userappdata}\gui-l10n\antigravity"
+Type: filesandordirs; Name: "{localappdata}\gui-l10n\antigravity"
+Type: dirifempty; Name: "{userappdata}\gui-l10n"
+Type: dirifempty; Name: "{localappdata}\gui-l10n"
+Type: dirifempty; Name: "{userpf}\gui-l10n"
+
+[Code]
+var
+  ProductsPage: TInputFileWizardPage;
+  LanguagePage: TInputOptionWizardPage;
+  HookPage: TInputOptionWizardPage;
+  Locales: array of String;
+  LocaleNames: array of String;
+  AsarBak: String;
+  DefaultLocale: String;
+
+procedure InitLocales;
+begin
+{{LOCALES}}
+end;
+
+function DefaultExe(Product: String): String;
+begin
+  if Product = 'desktop' then
+    Result := ExpandConstant('{localappdata}\Programs\antigravity\Antigravity.exe')
+  else
+    Result := ExpandConstant('{localappdata}\Programs\Antigravity IDE\Antigravity IDE.exe');
+end;
+
+function ProductStatus(Name, Path: String): String;
+var
+  Version: String;
+begin
+  if FileExists(Path) then
+  begin
+    if not GetVersionNumbersString(Path, Version) then Version := '';
+    Result := FmtMessage(CustomMessage('ProductFound'), [Name, Version]);
+  end
+  else
+    Result := FmtMessage(CustomMessage('ProductMissing'), [Name]);
+end;
+
+function ChosenExe(Product: String): String;
+begin
+  if Product = 'desktop' then Result := Trim(ProductsPage.Values[0]) else Result := Trim(ProductsPage.Values[1]);
+end;
+
+function HasProduct(Product: String): Boolean;
+begin
+  Result := (ChosenExe(Product) <> '') and FileExists(ChosenExe(Product));
+end;
+
+function StartValue(Key, Product: String): String;
+begin
+  Result := GetPreviousData(Key, '');
+  if (Result = '') and FileExists(DefaultExe(Product)) then Result := DefaultExe(Product);
+end;
+
+// A localized program still open (its launcher holds the app's DevTools pipe).
+function LauncherRunning: Boolean;
+var
+  Code: Integer;
+begin
+  Result := Exec(ExpandConstant('{cmd}'), '/C tasklist /FI "IMAGENAME eq {#Launcher}" /NH | find /I "{#Launcher}" >nul', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+function InitializeSetup: Boolean;
+begin
+  Result := True;
+  while Result and LauncherRunning do
+    Result := SuppressibleMsgBox(CustomMessage('LauncherRunning'), mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
+end;
+
+procedure InitializeWizard;
+var
+  I, Selected: Integer;
+  Previous: String;
+begin
+  InitLocales;
+  ProductsPage := CreateInputFilePage(wpSelectTasks, CustomMessage('ProductsTitle'), CustomMessage('ProductsDesc'),
+    FmtMessage(CustomMessage('ProductsLabel'), [ProductStatus('Antigravity', DefaultExe('desktop')) + #13#10 + ProductStatus('Antigravity IDE', DefaultExe('ide'))]));
+  ProductsPage.Add(CustomMessage('DesktopExeLabel'), CustomMessage('ExeFilter'), '.exe');
+  ProductsPage.Add(CustomMessage('IdeExeLabel'), CustomMessage('ExeFilter'), '.exe');
+  ProductsPage.Values[0] := StartValue('DesktopExe', 'desktop');
+  ProductsPage.Values[1] := StartValue('IdeExe', 'ide');
+
+  LanguagePage := CreateInputOptionPage(ProductsPage.ID, CustomMessage('LanguageTitle'), CustomMessage('LanguageDesc'), CustomMessage('LanguageLabel'), True, False);
+  Previous := GetPreviousData('Locale', DefaultLocale);
+  Selected := 0;
+  for I := 0 to GetArrayLength(Locales) - 1 do
+  begin
+    LanguagePage.Add(LocaleNames[I]);
+    if Locales[I] = Previous then Selected := I;
+  end;
+  LanguagePage.SelectedValueIndex := Selected;
+
+  HookPage := CreateInputOptionPage(LanguagePage.ID, CustomMessage('HookTitle'), CustomMessage('HookDesc'), CustomMessage('HookLabel'), False, False);
+  HookPage.Add(CustomMessage('HookCheck'));
+  HookPage.Values[0] := GetPreviousData('MainHook', '0') = '1';
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  // The main-process hook only exists for the desktop app.
+  Result := (PageID = HookPage.ID) and not HasProduct('desktop');
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  I: Integer;
+begin
+  Result := True;
+  if CurPageID = ProductsPage.ID then
+  begin
+    for I := 0 to 1 do
+      if (Trim(ProductsPage.Values[I]) <> '') and not FileExists(Trim(ProductsPage.Values[I])) then
+      begin
+        SuppressibleMsgBox(FmtMessage(CustomMessage('FileMissing'), [Trim(ProductsPage.Values[I])]), mbError, MB_OK, IDOK);
+        Result := False;
+        Exit;
+      end;
+    if not HasProduct('desktop') and not HasProduct('ide') then
+    begin
+      SuppressibleMsgBox(CustomMessage('NoProduct'), mbError, MB_OK, IDOK);
+      Result := False;
+    end;
+  end
+  else if (CurPageID = HookPage.ID) and HookPage.Values[0] and (GetPreviousData('MainHook', '0') <> '1') then
+    Result := SuppressibleMsgBox(CustomMessage('HookRisk'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
+end;
+
+function BoolText(B: Boolean): String;
+begin
+  if B then Result := '1' else Result := '0';
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  SetPreviousData(PreviousDataKey, 'DesktopExe', ChosenExe('desktop'));
+  SetPreviousData(PreviousDataKey, 'IdeExe', ChosenExe('ide'));
+  SetPreviousData(PreviousDataKey, 'Locale', Locales[LanguagePage.SelectedValueIndex]);
+  SetPreviousData(PreviousDataKey, 'MainHook', BoolText(HookPage.Values[0] and HasProduct('desktop')));
+end;
+
+function JsonString(S: String): String;
+begin
+  StringChangeEx(S, '\', '\\', True);
+  StringChangeEx(S, '"', '\"', True);
+  Result := '"' + S + '"';
+end;
+
+function JsonBool(B: Boolean): String;
+begin
+  if B then Result := 'true' else Result := 'false';
+end;
+
+// Settings read by the launcher: %APPDATA%\gui-l10n\antigravity\settings.json
+procedure WriteSettings;
+var
+  Dir: String;
+  Lines: TArrayOfString;
+begin
+  Dir := ExpandConstant('{userappdata}\gui-l10n\antigravity');
+  ForceDirectories(Dir);
+  SetArrayLength(Lines, 9);
+  Lines[0] := '{';
+  Lines[1] := '  "locale": ' + JsonString(Locales[LanguagePage.SelectedValueIndex]) + ',';
+  Lines[2] := '  "mainHook": ' + JsonBool(HookPage.Values[0] and HasProduct('desktop')) + ',';
+  Lines[3] := '  "exe": {';
+  Lines[4] := '    "desktop": ' + JsonString(ChosenExe('desktop')) + ',';
+  Lines[5] := '    "ide": ' + JsonString(ChosenExe('ide'));
+  Lines[6] := '  },';
+  Lines[7] := '  "installer": ' + JsonString('{{VERSION}}');
+  Lines[8] := '}';
+  SaveStringsToUTF8FileWithoutBOM(Dir + '\settings.json', Lines, False);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then WriteSettings;
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while Result and LauncherRunning do
+    Result := SuppressibleMsgBox(CustomMessage('LauncherRunning'), mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Exe: String;
+begin
+  // Read before the uninstall key is removed. Only reported, never deleted (it belongs to another tool).
+  if CurUninstallStep = usUninstall then
+  begin
+    if not RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#AppId}_is1', 'Inno Setup CodeFile: DesktopExe', Exe) or (Exe = '') then
+      Exe := DefaultExe('desktop');
+    AsarBak := ExtractFileDir(Exe) + '\resources\app.asar.bak';
+  end;
+  if (CurUninstallStep = usPostUninstall) and (AsarBak <> '') and FileExists(AsarBak) then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('AsarBakFound'), [AsarBak]), mbInformation, MB_OK, IDOK);
+end;

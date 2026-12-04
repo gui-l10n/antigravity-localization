@@ -1,0 +1,10 @@
+{
+  "languageName": "简体中文",
+  "title": "Antigravity 本地化（非官方）",
+  "badArguments": "这个快捷方式已损坏。请重新安装 Antigravity 本地化工具来重建快捷方式。",
+  "alreadyRunning": "{product}（中文）已经在启动或运行中。",
+  "appRunning": "{product} 已经在运行。\n\n请先完全退出它（包括托盘图标），再从这个快捷方式打开。",
+  "notFound": "没有找到 {product}。\n\n如果它装在其他位置，请重新运行 Antigravity 本地化安装程序并选择它的程序文件。",
+  "noDictionary": "所选语言的词典文件缺失。请重新安装 Antigravity 本地化工具。",
+  "failed": "无法启动 {product}（中文）。\n\n详细信息见日志文件：\n{log}"
+}

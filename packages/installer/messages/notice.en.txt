@@ -1,0 +1,10 @@
+Antigravity Localization (unofficial)
+
+Please read before installing.
+
+- This is an unofficial community tool. It is not made, endorsed or supported by Google. Antigravity is a trademark of Google LLC.
+- The translations are machine translations, not reviewed one by one; their display was checked by running the apps. Text without a translation stays in English.
+- How it works: the shortcuts this installer creates start Antigravity and replace English interface text in memory while it runs. No Antigravity file is changed. Start Antigravity the usual way and it is in English.
+- It never reads, stores or sends sign-in data, cookies or tokens. It does not call Antigravity or Gemini services and does not intercept network traffic. Its log stays on this computer and contains counts and errors only.
+- Risk: section 6 of the Antigravity additional terms of service restricts using third-party software to access the service, and enforcement may apply to your account. We asked Google on the official forum whether a localization tool is allowed; there was no answer when this version was released.
+- Whether to use it, and whether the risk is acceptable, is your decision. The tool is provided "as is", without warranty (MIT License).

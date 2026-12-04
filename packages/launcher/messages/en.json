@@ -1,0 +1,10 @@
+{
+  "languageName": "English",
+  "title": "Antigravity Localization (unofficial)",
+  "badArguments": "This shortcut is broken. Reinstall Antigravity Localization to recreate it.",
+  "alreadyRunning": "Localized {product} is already starting or running.",
+  "appRunning": "{product} is already running.\n\nQuit it completely first (including the tray icon), then open it again from this shortcut.",
+  "notFound": "{product} was not found.\n\nIf it is installed somewhere else, run the Antigravity Localization installer again and choose its program file.",
+  "noDictionary": "The dictionary for the selected language is missing. Reinstall Antigravity Localization.",
+  "failed": "Localized {product} could not be started.\n\nDetails are in the log file:\n{log}"
+}

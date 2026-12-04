@@ -1,0 +1,8 @@
+{
+  "note": "Installer languages: Inno Setup language name and standard messages per locale. Project messages are in messages/<locale>.isl, the notice shown before installing in messages/notice.<locale>.txt.",
+  "languages": {
+    "en": { "inno": "english", "messages": "compiler:Default.isl" },
+    "zh-CN": { "inno": "chinesesimplified", "messages": "languages/ChineseSimplified.isl" },
+    "zh-TW": { "inno": "chinesetraditional", "messages": "languages/ChineseTraditional.isl" }
+  }
+}
