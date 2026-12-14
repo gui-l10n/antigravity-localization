@@ -109,6 +109,55 @@ begin
   if (Result = '') and FileExists(DefaultExe(Product)) then Result := DefaultExe(Product);
 end;
 
+// The settings.json the launcher reads (written at the end of setup). On an upgrade its values win over the
+// ones recorded by the last setup, so a setting the user changed since then is kept.
+function SettingsFile: String;
+begin
+  Result := ExpandConstant('{userappdata}\gui-l10n\antigravity\settings.json');
+end;
+
+// settings.json without whitespace ('' when missing).
+function SettingsText: String;
+var
+  S: AnsiString;
+begin
+  Result := '';
+  if FileExists(SettingsFile) and LoadStringFromFile(SettingsFile, S) then
+  begin
+    Result := String(S);
+    StringChangeEx(Result, ' ', '', True);
+    StringChangeEx(Result, #9, '', True);
+    StringChangeEx(Result, #13, '', True);
+    StringChangeEx(Result, #10, '', True);
+  end;
+end;
+
+function PreviousMainHook: Boolean;
+var
+  S: String;
+begin
+  S := SettingsText;
+  if Pos('"mainHook":true', S) > 0 then Result := True
+  else if Pos('"mainHook":false', S) > 0 then Result := False
+  else Result := GetPreviousData('MainHook', '0') = '1';
+end;
+
+function PreviousLocale: String;
+var
+  S: String;
+  P: Integer;
+begin
+  Result := GetPreviousData('Locale', DefaultLocale);
+  S := SettingsText;
+  P := Pos('"locale":"', S);
+  if P > 0 then
+  begin
+    S := Copy(S, P + Length('"locale":"'), Length(S));
+    P := Pos('"', S);
+    if P > 1 then Result := Copy(S, 1, P - 1);
+  end;
+end;
+
 // A localized program still open (its launcher holds the app's DevTools pipe).
 function LauncherRunning: Boolean;
 var
@@ -138,7 +187,7 @@ begin
   ProductsPage.Values[1] := StartValue('IdeExe', 'ide');
 
   LanguagePage := CreateInputOptionPage(ProductsPage.ID, CustomMessage('LanguageTitle'), CustomMessage('LanguageDesc'), CustomMessage('LanguageLabel'), True, False);
-  Previous := GetPreviousData('Locale', DefaultLocale);
+  Previous := PreviousLocale;
   Selected := 0;
   for I := 0 to GetArrayLength(Locales) - 1 do
   begin
@@ -149,7 +198,7 @@ begin
 
   HookPage := CreateInputOptionPage(LanguagePage.ID, CustomMessage('HookTitle'), CustomMessage('HookDesc'), CustomMessage('HookLabel'), False, False);
   HookPage.Add(CustomMessage('HookCheck'));
-  HookPage.Values[0] := GetPreviousData('MainHook', '0') = '1';
+  HookPage.Values[0] := PreviousMainHook;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;
@@ -178,7 +227,7 @@ begin
       Result := False;
     end;
   end
-  else if (CurPageID = HookPage.ID) and HookPage.Values[0] and (GetPreviousData('MainHook', '0') <> '1') then
+  else if (CurPageID = HookPage.ID) and HookPage.Values[0] and not PreviousMainHook then
     Result := SuppressibleMsgBox(CustomMessage('HookRisk'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
 end;
 
