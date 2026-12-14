@@ -1,6 +1,6 @@
 {
   "name": "antigravity-localization",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Unofficial localization tooling for Antigravity (not affiliated with Google)",
   "license": "MIT",

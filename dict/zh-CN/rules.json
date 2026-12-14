@@ -1681,6 +1681,15 @@
     {"en":"{0}mo","zh":"{0} 个月","reviewed":true,"short":true,"ph":{"0":"num"}},
     {"en":"{0}mo ago","zh":"{0} 个月前","reviewed":true,"short":true,"ph":{"0":"num"}},
     {"en":"{0}y","zh":"{0} 年","reviewed":true,"short":true,"ph":{"0":"num"}},
-    {"en":"{0}y ago","zh":"{0} 年前","reviewed":true,"short":true,"ph":{"0":"num"}}
+    {"en":"{0}y ago","zh":"{0} 年前","reviewed":true,"short":true,"ph":{"0":"num"}},
+    {"en":"Couldn't import cookies for {0}. Try again.","zh":"无法导入 {0} 的 Cookie。请重试。","reviewed":true},
+    {"en":"Failed to upload {0}.","zh":"无法上传 {0}。","reviewed":true},
+    {"en":"Imported {0} for {1}; couldn't import {2}.","zh":"已为 {1} 导入 {0}；无法导入 {2}。","reviewed":true},
+    {"en":"Use banked reset ({0} left)","zh":"使用储备重置(剩余 {0} 次)","reviewed":true},
+    {"en":"Unsupported remote control command: {0}","zh":"不支持的远程控制命令: {0}","reviewed":true},
+    {"en":"Show {0} in sidebar","zh":"在侧边栏中显示 {0}","reviewed":true},
+    {"en":"Show {0} more ({1} remaining)","zh":"再显示 {0} 个(剩余 {1} 个)","reviewed":true},
+    {"en":"Accept invitation to {0}","zh":"接受 {0} 的邀请","reviewed":true},
+    {"en":"Hide {0} from sidebar","zh":"从侧边栏中隐藏 {0}","reviewed":true}
   ]
 }
