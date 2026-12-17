@@ -5,8 +5,9 @@
 export function makeTranslator(dict) {
   const exact = new Map(Object.entries(dict.exact));
   const byAnchor = new Map();
-  for (const r of dict.rules) {
-    const rule = { re: new RegExp(r.re), order: r.order, zh: r.zh };
+  // Rules come most specific first (see compileDictionary); `rank` keeps that order across anchors.
+  for (const [rank, r] of dict.rules.entries()) {
+    const rule = { rank, re: new RegExp(r.re), order: r.order, zh: r.zh };
     if (!byAnchor.has(r.anchor)) byAnchor.set(r.anchor, []);
     byAnchor.get(r.anchor).push(rule);
   }
@@ -37,10 +38,13 @@ export function makeTranslator(dict) {
     const words = t.toLowerCase().match(/[a-z][a-z'\u2019-]*/g);
     if (!words) return null;
     const tried = new Set();
+    // Several patterns can match ("View {0}", "View image attachment {0}"): the most specific one wins.
+    let best = null;
     for (const w of words) {
       const list = byAnchor.get(w);
       if (!list) continue;
       for (const r of list) {
+        if (best && r.rank > best.rank) break; // each list is in rank order
         if (tried.has(r)) continue;
         tried.add(r);
         const m = r.re.exec(t);
@@ -58,10 +62,11 @@ export function makeTranslator(dict) {
           return zh;
         });
         if (!known) continue;
-        return fill(r, [m[0], ...caps], tr);
+        best = { rank: r.rank, r, m: [m[0], ...caps], tr };
+        break;
       }
     }
-    return null;
+    return best && fill(best.r, best.m, best.tr);
   };
   return { translate, norm, PROSE, fill };
 }
